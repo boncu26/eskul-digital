@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Ekstrakurikuler - SMA Negeri 1 Mendo Barat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f9',
+                            100: '#dce5f2',
+                            200: '#b9cbe5',
+                            300: '#8da9d4',
+                            400: '#5d82be',
+                            500: '#3c63a5',
+                            600: '#2d4e89',
+                            700: '#243f6f',
+                            800: '#1e335a',
+                            900: '#0f2342', // Primary School Navy
+                            950: '#08152b',
+                        },
+                        gold: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            200: '#fef08a',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308', // Primary School Gold Accent
+                            600: '#ca8a04',
+                            700: '#a16207',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print styles for Member Card & Export */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Layout Wrapper -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Sidebar Desktop -->
+        <aside id="sidebar" class="hidden lg:flex lg:flex-col w-72 bg-navy-900 text-white transition-all duration-300 shadow-xl z-20">
+            <!-- School Brand Header -->
+            <div class="p-5 border-b border-navy-800 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg shrink-0">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-navy-950"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="font-bold text-sm tracking-wide text-gold-400 leading-tight truncate">SMAN 1 MENDO BARAT</h1>
+                    <p class="text-[11px] text-navy-200 truncate">Sistem Manajemen Eskul</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-gold-500 text-navy-950">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span>Dashboard Utama</span>
+                </button>
+                <button onclick="switchTab('anggota')" data-nav="anggota" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                    <span>Pendaftaran & Anggota</span>
+                </button>
+                <button onclick="switchTab('jadwal')" data-nav="jadwal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+                    <span>Jadwal Latihan</span>
+                </button>
+                <button onclick="switchTab('absensi')" data-nav="absensi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
+                    <span>Absensi Kegiatan</span>
+                </button>
+                <button onclick="switchTab('pembina')" data-nav="pembina" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                    <span>Pembina Eskul</span>
+                </button>
+                <button onclick="switchTab('prestasi')" data-nav="prestasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="trophy" class="w-4 h-4 shrink-0"></i>
+                    <span>Prestasi & Dokumentasi</span>
+                </button>
+            </nav>
+
+            <!-- Footer Sidebar Info -->
+            <div class="p-4 border-t border-navy-800 bg-navy-950/50">
+                <div class="flex items-center justify-between text-xs text-navy-200 mb-2">
+                    <span>Data tersimpan lokal</span>
+                    <span class="flex h-2 w-2 rounded-full bg-emerald-400"></span>
+                </div>
+                <button onclick="resetDemoData()" class="w-full py-1.5 px-3 rounded-lg border border-navy-700 hover:bg-navy-800 text-[11px] text-navy-200 flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Contoh
+                </button>
+            </div>
+        </aside>
+
+        <!-- Mobile Drawer Overlay -->
+        <div id="mobile-drawer-overlay" onclick="toggleMobileMenu(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+        <!-- Mobile Drawer Menu -->
+        <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-navy-900 text-white z-40 transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-navy-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-gold-500 flex items-center justify-center">
+                        <i data-lucide="graduation-cap" class="w-5 h-5 text-navy-950"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-xs text-gold-400">SMAN 1 MENDO BARAT</h2>
+                        <p class="text-[10px] text-navy-200">Manajemen Eskul</p>
+                    </div>
+                </div>
+                <button onclick="toggleMobileMenu(false)" class="p-1.5 rounded-lg text-navy-200 hover:bg-navy-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+                <button onclick="switchTab('dashboard'); toggleMobileMenu(false)" data-nav="dashboard" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-gold-500 text-navy-950">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Utama
+                </button>
+                <button onclick="switchTab('anggota'); toggleMobileMenu(false)" data-nav="anggota" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="users" class="w-4 h-4"></i> Pendaftaran & Anggota
+                </button>
+                <button onclick="switchTab('jadwal'); toggleMobileMenu(false)" data-nav="jadwal" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i> Jadwal Latihan
+                </button>
+                <button onclick="switchTab('absensi'); toggleMobileMenu(false)" data-nav="absensi" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i> Absensi Kegiatan
+                </button>
+                <button onclick="switchTab('pembina'); toggleMobileMenu(false)" data-nav="pembina" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="user-check" class="w-4 h-4"></i> Pembina Eskul
+                </button>
+                <button onclick="switchTab('prestasi'); toggleMobileMenu(false)" data-nav="prestasi" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800">
+                    <i data-lucide="trophy" class="w-4 h-4"></i> Prestasi & Dokumentasi
+                </button>
+            </nav>
+            <div class="p-4 border-t border-navy-800">
+                <button onclick="resetDemoData(); toggleMobileMenu(false)" class="w-full py-2 px-3 rounded-lg border border-navy-700 hover:bg-navy-800 text-xs text-navy-200 flex items-center justify-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Contoh
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Header -->
+            <header class="bg-white border-b border-slate-200 px-4 lg:px-8 py-3.5 flex items-center justify-between shadow-sm z-10">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileMenu(true)" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="text-lg lg:text-xl font-bold text-navy-900">Dashboard Utama</h2>
+                        <p class="text-xs text-slate-500 hidden sm:block">SMA Negeri 1 Mendo Barat • Kab. Bangka, Kepulauan Bangka Belitung</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="current-date" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-navy-700"></i>
+                        <span></span>
+                    </span>
+                    <div class="w-9 h-9 rounded-full bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm border-2 border-gold-400 shadow-sm" title="Admin Kesiswaan">
+                        AD
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Content -->
+            <main class="flex-1 overflow-y-auto p-4 lg:p-8 pb-24 lg:pb-8">
+                <div class="max-w-7xl mx-auto">
+
+                    <!-- ==================== 1. DASHBOARD SECTION ==================== -->
+                    <section id="tab-dashboard" class="tab-content space-y-6">
+                        <!-- Welcome Banner -->
+                        <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-gold-500/20 to-transparent pointer-events-none"></div>
+                            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 text-xs font-semibold mb-2 border border-gold-400/30">Portal Kesiswaan & Eskul</span>
+                                    <h3 class="text-xl lg:text-2xl font-bold mb-1">Selamat Datang di SIM-ESKUL SMAN 1 Mendo Barat</h3>
+                                    <p class="text-navy-100 text-sm max-w-2xl">Kelola pendaftaran anggota, jadwal latihan mingguan, absensi kegiatan, data pembina, serta arsip prestasi dan dokumentasi dengan mudah dan terstruktur.</p>
+                                </div>
+                                <div class="flex flex-wrap gap-2 shrink-0">
+                                    <button onclick="switchTab('anggota')" class="px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-navy-950 font-semibold text-sm rounded-xl shadow transition flex items-center gap-2">
+                                        <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Anggota
+                                    </button>
+                                    <button onclick="switchTab('absensi')" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-sm rounded-xl border border-white/20 transition flex items-center gap-2">
+                                        <i data-lucide="clipboard-check" class="w-4 h-4"></i> Isi Absensi
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stat Cards -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-navy-50 text-navy-900 flex items-center justify-center shrink-0">
+                                    <i data-lucide="layers" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Total Eskul</p>
+                                    <h4 id="stat-total-eskul" class="text-2xl font-bold text-navy-900">9</h4>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="users" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Total Anggota</p>
+                                    <h4 id="stat-total-anggota" class="text-2xl font-bold text-navy-900">0</h4>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Total Pembina</p>
+                                    <h4 id="stat-total-pembina" class="text-2xl font-bold text-navy-900">0</h4>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="trophy" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Total Prestasi</p>
+                                    <h4 id="stat-total-prestasi" class="text-2xl font-bold text-navy-900">0</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid: Jadwal Terdekat & Progress Bar Anggota -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- Jadwal Latihan Hari Ini / Terdekat -->
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-navy-900 flex items-center gap-2">
+                                        <i data-lucide="calendar-clock" class="w-5 h-5 text-gold-600"></i> Jadwal Latihan Terdekat
+                                    </h3>
+                                    <button onclick="switchTab('jadwal')" class="text-xs font-semibold text-navy-700 hover:underline">Lihat Semua</button>
+                                </div>
+                                <div id="dashboard-jadwal-list" class="space-y-3"></div>
+                            </div>
+
+                            <!-- Grafik Progress Bar Anggota per Eskul -->
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-navy-900 flex items-center gap-2">
+                                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-navy-700"></i> Sebaran Anggota per Eskul
+                                    </h3>
+                                    <span class="text-xs text-slate-500">Aktif & Terdaftar</span>
+                                </div>
+                                <div id="dashboard-chart-list" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- Prestasi Terbaru -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-navy-900 flex items-center gap-2">
+                                    <i data-lucide="award" class="w-5 h-5 text-gold-600"></i> Prestasi Terbaru Sekolah
+                                </h3>
+                                <button onclick="switchTab('prestasi')" class="text-xs font-semibold text-navy-700 hover:underline">Lihat Semua</button>
+                            </div>
+                            <div id="dashboard-prestasi-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 2. PENDAFTARAN & ANGGOTA ==================== -->
+                    <section id="tab-anggota" class="tab-content hidden space-y-6">
+                        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                            <!-- Form Pendaftaran -->
+                            <div class="xl:col-span-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+                                <h3 class="font-bold text-navy-900 text-base mb-1 flex items-center gap-2">
+                                    <i data-lucide="user-plus" class="w-5 h-5 text-gold-600"></i> Formulir Pendaftaran Anggota
+                                </h3>
+                                <p class="text-xs text-slate-500 mb-4">Daftarkan siswa baru ke kegiatan ekstrakurikuler pilihan.</p>
+                                <form id="form-anggota" class="space-y-3.5">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+                                        <input type="text" id="ang-nama" required placeholder="Contoh: Rizky Pratama" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 mb-1">NISN *</label>
+                                            <input type="text" id="ang-nisn" required placeholder="008xxxxxxx" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+                                            <input type="text" id="ang-kelas" required placeholder="X MIPA 1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin *</label>
+                                            <select id="ang-jk" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white">
+                                                <option value="Laki-laki">Laki-laki</option>
+                                                <option value="Perempuan">Perempuan</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 mb-1">No. HP/WA *</label>
+                                            <input type="text" id="ang-hp" required placeholder="0812xxxxxxxx" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Ekstrakurikuler *</label>
+                                        <select id="ang-eskul" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white eskul-select"></select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Alasan Bergabung</label>
+                                        <textarea id="ang-alasan" rows="2" placeholder="Tuliskan motivasi bergabung..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600"></textarea>
+                                    </div>
+                                    <button type="submit" class="w-full py-2.5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                                        <i data-lucide="save" class="w-4 h-4"></i> Simpan Pendaftaran
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Tabel Daftar Anggota -->
+                            <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                    <div>
+                                        <h3 class="font-bold text-navy-900 text-base">Daftar Anggota Terdaftar</h3>
+                                        <p class="text-xs text-slate-500">Kelola status, cetak kartu anggota, atau ekspor CSV.</p>
+                                    </div>
+                                    <button onclick="exportAnggotaCSV()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5 w-fit">
+                                        <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+                                    </button>
+                                </div>
+
+                                <!-- Filter & Search -->
+                                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                                    <div class="relative flex-1">
+                                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input type="text" id="search-anggota" oninput="renderAnggota()" placeholder="Cari nama atau NISN..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600">
+                                    </div>
+                                    <select id="filter-anggota-eskul" onchange="renderAnggota()" class="px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white sm:w-52">
+                                        <option value="">Semua Eskul</option>
+                                    </select>
+                                </div>
+
+                                <!-- Table Wrapper -->
+                                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                    <table class="w-full text-left border-collapse text-sm">
+                                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                                            <tr>
+                                                <th class="p-3 font-semibold border-b">Siswa</th>
+                                                <th class="p-3 font-semibold border-b">Kelas / JK</th>
+                                                <th class="p-3 font-semibold border-b">Eskul</th>
+                                                <th class="p-3 font-semibold border-b">Status</th>
+                                                <th class="p-3 font-semibold border-b text-right">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="table-anggota-body" class="divide-y divide-slate-100"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 3. JADWAL LATIHAN ==================== -->
+                    <section id="tab-jadwal" class="tab-content hidden space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                                <div>
+                                    <h3 class="font-bold text-navy-900 text-base flex items-center gap-2">
+                                        <i data-lucide="calendar-days" class="w-5 h-5 text-gold-600"></i> Jadwal Latihan Mingguan
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Atur hari, waktu, lokasi, dan materi latihan setiap ekstrakurikuler.</p>
+                                </div>
+                                <button onclick="openJadwalModal()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5 w-fit">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal
+                                </button>
+                            </div>
+
+                            <!-- Filters -->
+                            <div class="flex flex-col sm:flex-row gap-3 mb-5">
+                                <select id="filter-jadwal-hari" onchange="renderJadwal()" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-navy-600 sm:w-48">
+                                    <option value="">Semua Hari</option>
+                                    <option value="Senin">Senin</option>
+                                    <option value="Selasa">Selasa</option>
+                                    <option value="Rabu">Rabu</option>
+                                    <option value="Kamis">Kamis</option>
+                                    <option value="Jumat">Jumat</option>
+                                    <option value="Sabtu">Sabtu</option>
+                                </select>
+                                <select id="filter-jadwal-eskul" onchange="renderJadwal()" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-navy-600 sm:w-56">
+                                    <option value="">Semua Eskul</option>
+                                </select>
+                            </div>
+
+                            <!-- Grid Cards Jadwal -->
+                            <div id="grid-jadwal" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 4. ABSENSI KEGIATAN ==================== -->
+                    <section id="tab-absensi" class="tab-content hidden space-y-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Form Pengisian Absensi -->
+                            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                                <h3 class="font-bold text-navy-900 text-base mb-1 flex items-center gap-2">
+                                    <i data-lucide="clipboard-check" class="w-5 h-5 text-gold-600"></i> Pencatatan Absensi Kegiatan
+                                </h3>
+                                <p class="text-xs text-slate-500 mb-4">Pilih eskul dan tanggal kegiatan untuk memuat daftar anggota aktif.</p>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Ekstrakurikuler</label>
+                                        <select id="absen-eskul" onchange="loadAbsensiForm()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white eskul-select"></select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kegiatan</label>
+                                        <input type="date" id="absen-tanggal" onchange="loadAbsensiForm()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                    </div>
+                                </div>
+
+                                <div id="absen-list-container" class="space-y-2.5 mb-5"></div>
+
+                                <button onclick="simpanAbsensi()" class="w-full sm:w-auto px-6 py-2.5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Simpan Absensi
+                                </button>
+                            </div>
+
+                            <!-- Rekap Persentase Kehadiran -->
+                            <div class="lg:col-span-1 space-y-6">
+                                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                                    <h3 class="font-bold text-navy-900 text-base mb-3 flex items-center gap-2">
+                                        <i data-lucide="pie-chart" class="w-5 h-5 text-navy-700"></i> Rekap Kehadiran per Eskul
+                                    </h3>
+                                    <div id="rekap-absensi-eskul" class="space-y-3"></div>
+                                </div>
+                                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                                    <h3 class="font-bold text-navy-900 text-sm mb-3">Riwayat Absensi Terbaru</h3>
+                                    <div id="riwayat-absensi-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 5. PEMBINA ESKUL ==================== -->
+                    <section id="tab-pembina" class="tab-content hidden space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                                <div>
+                                    <h3 class="font-bold text-navy-900 text-base flex items-center gap-2">
+                                        <i data-lucide="user-check" class="w-5 h-5 text-gold-600"></i> Data Pembina Ekstrakurikuler
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Daftar guru dan pelatih pembina eskul SMA Negeri 1 Mendo Barat.</p>
+                                </div>
+                                <button onclick="openPembinaModal()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5 w-fit">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah Pembina
+                                </button>
+                            </div>
+                            <div id="grid-pembina" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 6. PRESTASI & DOKUMENTASI ==================== -->
+                    <section id="tab-prestasi" class="tab-content hidden space-y-6">
+                        <!-- Sub Tab Buttons -->
+                        <div class="flex gap-2 border-b border-slate-200 pb-3">
+                            <button onclick="switchSubTab('prestasi')" id="subtab-btn-prestasi" class="px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-gold-400 transition">
+                                <i data-lucide="trophy" class="w-4 h-4 inline mr-1.5"></i> Data Prestasi
+                            </button>
+                            <button onclick="switchSubTab('dokumentasi')" id="subtab-btn-dokumentasi" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                                <i data-lucide="image" class="w-4 h-4 inline mr-1.5"></i> Galeri Dokumentasi
+                            </button>
+                        </div>
+
+                        <!-- Sub Tab: Prestasi -->
+                        <div id="subtab-prestasi" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                                <div>
+                                    <h3 class="font-bold text-navy-900 text-base">Daftar Prestasi & Kejuaraan</h3>
+                                    <p class="text-xs text-slate-500">Arsip capaian lomba siswa SMA Negeri 1 Mendo Barat.</p>
+                                </div>
+                                <button onclick="openPrestasiModal()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5 w-fit">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah Prestasi
+                                </button>
+                            </div>
+                            <div id="grid-prestasi" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                        </div>
+
+                        <!-- Sub Tab: Dokumentasi -->
+                        <div id="subtab-dokumentasi" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                                <div>
+                                    <h3 class="font-bold text-navy-900 text-base">Galeri Dokumentasi Kegiatan</h3>
+                                    <p class="text-xs text-slate-500">Unggah foto kegiatan atau gunakan tautan gambar.</p>
+                                </div>
+                                <button onclick="openDokumentasiModal()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5 w-fit">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah Dokumentasi
+                                </button>
+                            </div>
+                            <div id="grid-dokumentasi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 px-1 z-20 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+        <button onclick="switchTab('dashboard')" data-bnav="dashboard" class="bnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-navy-900">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Beranda</span>
+        </button>
+        <button onclick="switchTab('anggota')" data-bnav="anggota" class="bnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-400">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Anggota</span>
+        </button>
+        <button onclick="switchTab('jadwal')" data-bnav="jadwal" class="bnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-400">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Jadwal</span>
+        </button>
+        <button onclick="switchTab('absensi')" data-bnav="absensi" class="bnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-400">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Absensi</span>
+        </button>
+        <button onclick="switchTab('prestasi')" data-bnav="prestasi" class="bnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-400">
+            <i data-lucide="trophy" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Prestasi</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal Cetak Kartu Anggota -->
+    <div id="modal-kartu" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex justify-between items-center mb-4 no-print">
+                <h3 class="font-bold text-navy-900">Kartu Anggota Ekstrakurikuler</h3>
+                <button onclick="closeModal('modal-kartu')" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <!-- Area Print -->
+            <div id="print-area" class="rounded-2xl overflow-hidden border-2 border-navy-900 bg-white shadow-md">
+                <div class="bg-navy-900 text-white p-4 flex items-center gap-3 border-b-4 border-gold-500">
+                    <div class="w-10 h-10 rounded-full bg-gold-500 text-navy-950 flex items-center justify-center font-bold shrink-0">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-xs tracking-wider text-gold-400">SMA NEGERI 1 MENDO BARAT</h4>
+                        <p class="text-[10px] text-navy-100">KARTU TANDA ANGGOTA EKSTRAKURIKULER</p>
+                    </div>
+                </div>
+                <div class="p-5 flex gap-4 items-center">
+                    <div class="w-20 h-24 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-400 shrink-0">
+                        <i data-lucide="user" class="w-10 h-10"></i>
+                    </div>
+                    <div class="space-y-1 text-xs flex-1">
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">Nama Lengkap</p>
+                        <p id="kartu-nama" class="font-bold text-sm text-navy-900">-</p>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold pt-1">NISN / Kelas</p>
+                        <p id="kartu-nisn-kelas" class="font-semibold text-slate-700">-</p>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold pt-1">Ekstrakurikuler</p>
+                        <p id="kartu-eskul" class="inline-block px-2 py-0.5 rounded bg-gold-100 text-gold-800 font-bold">-</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-5 py-2.5 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500">
+                    <span id="kartu-status" class="font-bold text-emerald-600 uppercase">AKTIF</span>
+                    <span>TP 2026/2027</span>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-4 no-print">
+                <button onclick="window.print()" class="flex-1 py-2.5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-sm rounded-xl flex items-center justify-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak Kartu
+                </button>
+                <button onclick="closeModal('modal-kartu')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Jadwal -->
+    <div id="modal-jadwal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-jadwal-title" class="font-bold text-navy-900">Tambah Jadwal Latihan</h3>
+                <button onclick="closeModal('modal-jadwal')" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-jadwal" class="space-y-3">
+                <input type="hidden" id="jad-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ekstrakurikuler *</label>
+                    <select id="jad-eskul" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white eskul-select"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hari *</label>
+                        <select id="jad-hari" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                            <option value="Sabtu">Sabtu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jam (Mulai-Selesai) *</label>
+                        <input type="text" id="jad-jam" required placeholder="15:00 - 17:00" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Lapangan *</label>
+                    <input type="text" id="jad-lokasi" required placeholder="Lapangan Utama" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Materi / Keterangan</label>
+                    <textarea id="jad-materi" rows="2" placeholder="Latihan rutin & pemantapan materi..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-navy-900 text-gold-400 font-semibold text-sm rounded-xl hover:bg-navy-800">Simpan Jadwal</button>
+                    <button type="button" onclick="closeModal('modal-jadwal')" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pembina -->
+    <div id="modal-pembina" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-pembina-title" class="font-bold text-navy-900">Tambah Pembina Eskul</h3>
+                <button onclick="closeModal('modal-pembina')" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-pembina" class="space-y-3">
+                <input type="hidden" id="pem-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
+                    <input type="text" id="pem-nama" required placeholder="Budi Santoso, S.Pd." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIP *</label>
+                        <input type="text" id="pem-nip" required placeholder="19850101..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="pem-status" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Eskul yang Dibina *</label>
+                    <select id="pem-eskul" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white eskul-select"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. Kontak *</label>
+                        <input type="text" id="pem-hp" required placeholder="0812..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                        <input type="email" id="pem-email" placeholder="nama@sman1mb.sch.id" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-navy-900 text-gold-400 font-semibold text-sm rounded-xl hover:bg-navy-800">Simpan Data</button>
+                    <button type="button" onclick="closeModal('modal-pembina')" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Prestasi -->
+    <div id="modal-prestasi" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-navy-900">Tambah Data Prestasi</h3>
+                <button onclick="closeModal('modal-prestasi')" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-prestasi" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lomba / Kejuaraan *</label>
+                    <input type="text" id="pres-lomba" required placeholder="O2SN Cabang Futsal..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat *</label>
+                        <select id="pres-tingkat" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                            <option value="Sekolah">Sekolah</option>
+                            <option value="Kecamatan">Kecamatan</option>
+                            <option value="Kabupaten">Kabupaten</option>
+                            <option value="Provinsi">Provinsi</option>
+                            <option value="Nasional">Nasional</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peringkat / Juara *</label>
+                        <input type="text" id="pres-juara" required placeholder="Juara 1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+                        <input type="date" id="pres-tanggal" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Eskul Terkait *</label>
+                        <select id="pres-eskul" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white eskul-select"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Siswa / Tim *</label>
+                    <input type="text" id="pres-siswa" required placeholder="Tim Futsal Putra / Nama Siswa" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+                    <textarea id="pres-ket" rows="2" placeholder="Catatan tambahan..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-navy-900 text-gold-400 font-semibold text-sm rounded-xl hover:bg-navy-800">Simpan Prestasi</button>
+                    <button type="button" onclick="closeModal('modal-prestasi')" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Dokumentasi -->
+    <div id="modal-dokumentasi" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-navy-900">Tambah Dokumentasi Kegiatan</h3>
+                <button onclick="closeModal('modal-dokumentasi')" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-dokumentasi" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Kegiatan *</label>
+                    <input type="text" id="dok-judul" required placeholder="Latihan Gabungan Pramuka" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+                        <input type="date" id="dok-tanggal" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Eskul *</label>
+                        <select id="dok-eskul" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white eskul-select"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Foto (opsional)</label>
+                    <input type="file" id="dok-file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-navy-50 file:text-navy-900 file:font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Atau URL Gambar</label>
+                    <input type="url" id="dok-url" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat</label>
+                    <textarea id="dok-desc" rows="2" placeholder="Ceritakan momen kegiatan..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-navy-900 text-gold-400 font-semibold text-sm rounded-xl hover:bg-navy-800">Simpan Dokumentasi</button>
+                    <button type="button" onclick="closeModal('modal-dokumentasi')" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA & KONFIGURASI AWAL ====================
+        const ESKUL_LIST = [
+            "Pramuka", "Paskibra", "PMR", "Futsal", "Bola Voli",
+            "Rohis", "Seni Tari", "Karya Ilmiah Remaja (KIR)", "English Club"
+        ];
+
+        const STORAGE_KEY = 'sman1mb_eskul_db_v1';
+
+        const DEFAULT_DATA = {
+            anggota: [
+                { id: 'A1', nama: 'Rizky Pratama', nisn: '0081234501', kelas: 'XI MIPA 1', jk: 'Laki-laki', eskul: 'Pramuka', hp: '081271110001', alasan: 'Ingin melatih kemandirian dan kepemimpinan', status: 'Aktif' },
+                { id: 'A2', nama: 'Siti Aisyah', nisn: '0081234502', kelas: 'X MIPA 2', jk: 'Perempuan', eskul: 'PMR', hp: '081271110002', alasan: 'Tertarik di bidang kesehatan dan kepalangmerahan', status: 'Aktif' },
+                { id: 'A3', nama: 'Dimas Saputra', nisn: '0081234503', kelas: 'XI IPS 1', jk: 'Laki-laki', eskul: 'Futsal', hp: '081271110003', alasan: 'Menyalurkan hobi olahraga sepak bola/futsal', status: 'Aktif' },
+                { id: 'A4', nama: 'Nabila Putri', nisn: '0081234504', kelas: 'XII MIPA 1', jk: 'Perempuan', eskul: 'Paskibra', hp: '081271110004', alasan: 'Ingin menjadi pasukan pengibar bendera kabupaten', status: 'Aktif' },
+                { id: 'A5', nama: 'Fajar Hidayat', nisn: '0081234505', kelas: 'X IPS 2', jk: 'Laki-laki', eskul: 'Rohis', hp: '081271110005', alasan: 'Memperdalam ilmu agama dan ukhuwah', status: 'Aktif' },
+                { id: 'A6', nama: 'Ayu Lestari', nisn: '0081234506', kelas: 'XI MIPA 2', jk: 'Perempuan', eskul: 'Seni Tari', hp: '081271110006', alasan: 'Melestarikan tari tradisional Bangka Belitung', status: 'Aktif' },
+                { id: 'A7', nama: 'Bagas Kurniawan', nisn: '0081234507', kelas: 'X MIPA 1', jk: 'Laki-laki', eskul: 'Karya Ilmiah Remaja (KIR)', hp: '081271110007', alasan: 'Suka penelitian dan eksperimen sains', status: 'Menunggu' },
+                { id: 'A8', nama: 'Clara Wijaya', nisn: '0081234508', kelas: 'XI IPS 2', jk: 'Perempuan', eskul: 'English Club', hp: '081271110008', alasan: 'Meningkatkan kemampuan speaking dan debate', status: 'Aktif' },
+                { id: 'A9', nama: 'Hendra Gunawan', nisn: '0081234509', kelas: 'XII IPS 1', jk: 'Laki-laki', eskul: 'Bola Voli', hp: '081271110009', alasan: 'Ingin mewakili sekolah di turnamen voli', status: 'Aktif' }
+            ],
+            jadwal: [
+                { id: 'J1', eskul: 'Pramuka', hari: 'Jumat', jam: '14:30 - 17:00', lokasi: 'Lapangan Utama', materi: 'PBB, Tali Temali, dan Sandi' },
+                { id: 'J2', eskul: 'Paskibra', hari: 'Selasa', jam: '15:00 - 17:15', lokasi: 'Lapangan Upacara', materi: 'Formasi Baris-Berbaris & Fisik' },
+                { id: 'J3', eskul: 'Futsal', hari: 'Rabu', jam: '15:30 - 17:30', lokasi: 'Lapangan Futsal Sekolah', materi: 'Dribbling, Passing & Sparring' },
+                { id: 'J4', eskul: 'PMR', hari: 'Kamis', jam: '15:00 - 16:30', lokasi: 'Ruang UKS & Aula', materi: 'Pertolongan Pertama & Tandu' },
+                { id: 'J5', eskul: 'Seni Tari', hari: 'Sabtu', jam: '09:00 - 11:30', lokasi: 'Aula Serbaguna', materi: 'Latihan Tari Campak Bangka' },
+                { id: 'J6', eskul: 'Karya Ilmiah Remaja (KIR)', hari: 'Senin', jam: '15:00 - 16:30', lokasi: 'Laboratorium IPA', materi: 'Penyusunan Proposal Penelitian' }
+            ],
+            pembina: [
+                { id: 'P1', nama: 'H. Ahmad Fauzi, S.Pd.', nip: '197805122005011003', eskul: 'Pramuka', hp: '081271234501', email: 'ahmad.fauzi@sman1mb.sch.id', status: 'Aktif' },
+                { id: 'P2', nama: 'Rina Marlina, S.Pd.', nip: '198408212010012011', eskul: 'PMR', hp: '081271234502', email: 'rina.marlina@sman1mb.sch.id', status: 'Aktif' },
+                { id: 'P3', nama: 'Dedi Supriyadi, S.Or.', nip: '198611032014021004', eskul: 'Futsal', hp: '081271234503', email: 'dedi.supriyadi@sman1mb.sch.id', status: 'Aktif' },
+                { id: 'P4', nama: 'Sri Wahyuni, M.Pd.', nip: '198203152009032007', eskul: 'Paskibra', hp: '081271234504', email: 'sri.wahyuni@sman1mb.sch.id', status: 'Aktif' },
+                { id: 'P5', nama: 'Nurul Hidayah, S.Sn.', nip: '199007102019032015', eskul: 'Seni Tari', hp: '081271234505', email: 'nurul.hidayah@sman1mb.sch.id', status: 'Aktif' }
+            ],
+            prestasi: [
+                { id: 'PR1', lomba: 'Lomba Ketangkasan Baris Berbaris (LKBB)', tingkat: 'Kabupaten', juara: 'Juara 1', tanggal: '2026-10-15', eskul: 'Paskibra', siswa: 'Tim Paskibra SMAN 1 MB', ket: 'Meraih piala bergilir Kabupaten Bangka' },
+                { id: 'PR2', lomba: 'Turnamen Futsal Pelajar Bangka', tingkat: 'Kabupaten', juara: 'Juara 2', tanggal: '2026-11-02', eskul: 'Futsal', siswa: 'Tim Futsal Putra', ket: 'Top skor diraih oleh Dimas Saputra' },
+                { id: 'PR3', lomba: 'Festival Tari Kreasi Daerah Babel', tingkat: 'Provinsi', juara: 'Juara 3', tanggal: '2026-09-20', eskul: 'Seni Tari', siswa: 'Ayu Lestari & Tim', ket: 'Membawakan Tari Kreasi Mendo Barat' }
+            ],
+            dokumentasi: [
+                { id: 'D1', judul: 'Latihan Gabungan Pramuka', tanggal: '2026-11-12', eskul: 'Pramuka', url: 'https://placehold.co/600x400/0f2342/facc15?text=Latihan+Gabungan+Pramuka', desc: 'Kegiatan perkemahan Sabtu-Minggu di halaman sekolah bersama Gugus Depan sekitar.' },
+                { id: 'D2', judul: 'Aksi Donor Darah & Bakti Sosial', tanggal: '2026-10-28', eskul: 'PMR', url: 'https://placehold.co/600x400/1e335a/ffffff?text=Bakti+Sosial+PMR', desc: 'PMR Wira SMAN 1 Mendo Barat berkolaborasi dengan PMI Kabupaten Bangka.' },
+                { id: 'D3', judul: 'Latih Tanding Futsal Antar Sekolah', tanggal: '2026-11-18', eskul: 'Futsal', url: 'https://placehold.co/600x400/243f6f/fde047?text=Sparring+Futsal', desc: 'Persiapan intensif menjelang kompetisi tingkat provinsi.' }
+            ],
+            absensi: [
+                { id: 'AB1', eskul: 'Pramuka', tanggal: '2026-12-18', records: [{ anggotaId: 'A1', nama: 'Rizky Pratama', status: 'Hadir' }] },
+                { id: 'AB2', eskul: 'Futsal', tanggal: '2026-12-16', records: [{ anggotaId: 'A3', nama: 'Dimas Saputra', status: 'Hadir' }] }
+            ]
+        };
+
+        let db = loadDB();
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+                    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        function saveDB() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+
+        function resetDemoData() {
+            db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveDB();
+            renderAll();
+            showToast('Data contoh berhasil dikembalikan ke awal.', 'info');
+        }
+
+        // ==================== UTILITIES ====================
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                danger: 'bg-rose-600 text-white',
+                info: 'bg-navy-900 text-gold-400 border border-gold-500/30'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.success}`;
+            el.innerHTML = `<i data-lucide="${type === 'danger' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            lucide.createIcons();
+            setTimeout(() => { el.classList.add('opacity-0', 'translate-x-4'); setTimeout(() => el.remove(), 300); }, 2800);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function toggleMobileMenu(show) {
+            const drawer = document.getElementById('mobile-drawer');
+            const overlay = document.getElementById('mobile-drawer-overlay');
+            if (show) {
+                drawer.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function populateEskulDropdowns() {
+            document.querySelectorAll('.eskul-select').forEach(sel => {
+                sel.innerHTML = ESKUL_LIST.map(e => `<option value="${e}">${e}</option>`).join('');
+            });
+            ['filter-anggota-eskul', 'filter-jadwal-eskul'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = `<option value="">Semua Eskul</option>` + ESKUL_LIST.map(e => `<option value="${e}">${e}</option>`).join('');
+            });
+        }
+
+        // ==================== NAVIGATION ====================
+        const PAGE_TITLES = {
+            dashboard: 'Dashboard Utama',
+            anggota: 'Pendaftaran & Data Anggota',
+            jadwal: 'Jadwal Latihan Mingguan',
+            absensi: 'Absensi Kegiatan',
+            pembina: 'Pembina Ekstrakurikuler',
+            prestasi: 'Prestasi & Dokumentasi'
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+            const active = document.getElementById(`tab-${tab}`);
+            if (active) active.classList.remove('hidden');
+            document.getElementById('page-title').textContent = PAGE_TITLES[tab] || 'Dashboard';
+
+            // Update desktop nav
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === tab) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-gold-500 text-navy-950 shadow-sm';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800';
+                }
+            });
+            // Update mobile drawer nav
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                if (btn.dataset.nav === tab) {
+                    btn.className = 'nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-gold-500 text-navy-950';
+                } else {
+                    btn.className = 'nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-navy-100 hover:bg-navy-800';
+                }
+            });
+            // Update mobile bottom nav
+            document.querySelectorAll('.bnav-btn').forEach(btn => {
+                if (btn.dataset.bnav === tab) {
+                    btn.className = 'bnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-navy-900 font-bold';
+                } else {
+                    btn.className = 'bnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-400';
+                }
+            });
+
+            if (tab === 'absensi') loadAbsensiForm();
+            lucide.createIcons();
+        }
+
+        function switchSubTab(sub) {
+            const p = document.getElementById('subtab-prestasi');
+            const d = document.getElementById('subtab-dokumentasi');
+            const bp = document.getElementById('subtab-btn-prestasi');
+            const bd = document.getElementById('subtab-btn-dokumentasi');
+            if (sub === 'prestasi') {
+                p.classList.remove('hidden'); d.classList.add('hidden');
+                bp.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-gold-400 transition';
+                bd.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+            } else {
+                d.classList.remove('hidden'); p.classList.add('hidden');
+                bd.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-navy-900 text-gold-400 transition';
+                bp.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+            }
+            lucide.createIcons();
+        }
+
+        // ==================== 1. DASHBOARD RENDER ====================
+        function renderDashboard() {
+            document.getElementById('stat-total-eskul').textContent = ESKUL_LIST.length;
+            document.getElementById('stat-total-anggota').textContent = db.anggota.length;
+            document.getElementById('stat-total-pembina').textContent = db.pembina.length;
+            document.getElementById('stat-total-prestasi').textContent = db.prestasi.length;
+
+            // Jadwal terdekat (top 4)
+            const jList = document.getElementById('dashboard-jadwal-list');
+            jList.innerHTML = db.jadwal.slice(0, 4).map(j => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 hover:border-gold-300 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-gold-400 text-[11px] font-bold w-16 text-center shrink-0">${j.hari}</div>
+                        <div>
+                            <p class="font-bold text-sm text-navy-900">${j.eskul}</p>
+                            <p class="text-[11px] text-slate-500">${j.lokasi} • ${j.jam}</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                </div>
+            `).join('') || `<p class="text-xs text-slate-500">Belum ada jadwal.</p>`;
+
+            // Chart progress bar
+            const cList = document.getElementById('dashboard-chart-list');
+            const total = Math.max(db.anggota.length, 1);
+            cList.innerHTML = ESKUL_LIST.map(e => {
+                const count = db.anggota.filter(a => a.eskul === e).length;
+                const pct = Math.round((count / total) * 100);
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-medium text-slate-700">${e}</span>
+                            <span class="font-bold text-navy-900">${count} siswa</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-navy-800 to-gold-500 rounded-full transition-all duration-500" style="width: ${Math.max(pct, count > 0 ? 8 : 0)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Prestasi terbaru
+            const pList = document.getElementById('dashboard-prestasi-list');
+            pList.innerHTML = db.prestasi.slice(0, 3).map(p => `
+                <div class="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-amber-50/40 border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded-full bg-gold-100 text-gold-800 text-[10px] font-bold uppercase">${p.tingkat}</span>
+                        <span class="text-[11px] font-bold text-navy-900">${p.juara}</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-navy-900 mb-1 line-clamp-1">${p.lomba}</h4>
+                    <p class="text-xs text-slate-600">${p.eskul} • ${p.siswa}</p>
+                </div>
+            `).join('') || `<p class="text-xs text-slate-500">Belum ada prestasi.</p>`;
+        }
+
+        // ==================== 2. ANGGOTA ====================
+        document.getElementById('form-anggota').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const newAnggota = {
+                id: 'A' + Date.now(),
+                nama: document.getElementById('ang-nama').value.trim(),
+                nisn: document.getElementById('ang-nisn').value.trim(),
+                kelas: document.getElementById('ang-kelas').value.trim(),
+                jk: document.getElementById('ang-jk').value,
+                hp: document.getElementById('ang-hp').value.trim(),
+                eskul: document.getElementById('ang-eskul').value,
+                alasan: document.getElementById('ang-alasan').value.trim(),
+                status: 'Aktif'
+            };
+            db.anggota.unshift(newAnggota);
+            saveDB();
+            this.reset();
+            renderAll();
+            showToast(`Siswa ${newAnggota.nama} berhasil didaftarkan ke ${newAnggota.eskul}!`);
+        });
+
+        function renderAnggota() {
+            const q = (document.getElementById('search-anggota').value || '').toLowerCase();
+            const fEskul = document.getElementById('filter-anggota-eskul').value;
+            const filtered = db.anggota.filter(a => {
+                const matchQ = a.nama.toLowerCase().includes(q) || a.nisn.toLowerCase().includes(q);
+                const matchE = !fEskul || a.eskul === fEskul;
+                return matchQ && matchE;
+            });
+
+            const tbody = document.getElementById('table-anggota-body');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400">Tidak ada data anggota yang sesuai.</td></tr>`;
+                return;
+            }
+            const badgeMap = {
+                'Aktif': 'bg-emerald-100 text-emerald-700',
+                'Menunggu': 'bg-amber-100 text-amber-700',
+                'Nonaktif': 'bg-rose-100 text-rose-700'
+            };
+            tbody.innerHTML = filtered.map(a => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-3">
+                        <p class="font-semibold text-navy-900">${a.nama}</p>
+                        <p class="text-[11px] text-slate-500">NISN: ${a.nisn}</p>
+                    </td>
+                    <td class="p-3 text-xs">
+                        <p class="font-medium text-slate-700">${a.kelas}</p>
+                        <p class="text-slate-500">${a.jk}</p>
+                    </td>
+                    <td class="p-3">
+                        <span class="inline-block px-2 py-0.5 rounded-lg bg-navy-50 text-navy-800 text-xs font-semibold">${a.eskul}</span>
+                    </td>
+                    <td class="p-3">
+                        <select onchange="updateAnggotaStatus('${a.id}', this.value)" class="text-xs font-semibold px-2 py-1 rounded-lg border-0 cursor-pointer ${badgeMap[a.status] || badgeMap.Aktif}">
+                            <option value="Aktif" ${a.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                            <option value="Menunggu" ${a.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                            <option value="Nonaktif" ${a.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option>
+                        </select>
+                    </td>
+                    <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="previewKartu('${a.id}')" title="Cetak Kartu" class="p-1.5 rounded-lg bg-gold-50 text-gold-700 hover:bg-gold-100 transition"><i data-lucide="id-card" class="w-4 h-4"></i></button>
+                        <button onclick="deleteAnggota('${a.id}')" title="Hapus" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateAnggotaStatus(id, status) {
+            const item = db.anggota.find(a => a.id === id);
+            if (item) { item.status = status; saveDB(); renderAnggota(); showToast(`Status diubah menjadi ${status}`, 'info'); }
+        }
+
+        function deleteAnggota(id) {
+            db.anggota = db.anggota.filter(a => a.id !== id);
+            saveDB(); renderAll(); showToast('Data anggota dihapus.', 'danger');
+        }
+
+        function previewKartu(id) {
+            const a = db.anggota.find(x => x.id === id);
+            if (!a) return;
+            document.getElementById('kartu-nama').textContent = a.nama;
+            document.getElementById('kartu-nisn-kelas').textContent = `${a.nisn} / ${a.kelas}`;
+            document.getElementById('kartu-eskul').textContent = a.eskul;
+            document.getElementById('kartu-status').textContent = a.status;
+            openModal('modal-kartu');
+        }
+
+        function exportAnggotaCSV() {
+            const headers = ['Nama Lengkap,NISN,Kelas,Jenis Kelamin,Eskul,No HP,Status'];
+            const rows = db.anggota.map(a => `"${a.nama}","${a.nisn}","${a.kelas}","${a.jk}","${a.eskul}","${a.hp}","${a.status}"`);
+            const csv = headers.concat(rows).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = 'anggota-eskul-sman1mb.csv';
+            link.click(); URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        // ==================== 3. JADWAL ====================
+        function openJadwalModal(id = null) {
+            document.getElementById('form-jadwal').reset();
+            document.getElementById('jad-id').value = '';
+            document.getElementById('modal-jadwal-title').textContent = id ? 'Edit Jadwal Latihan' : 'Tambah Jadwal Latihan';
+            if (id) {
+                const j = db.jadwal.find(x => x.id === id);
+                if (j) {
+                    document.getElementById('jad-id').value = j.id;
+                    document.getElementById('jad-eskul').value = j.eskul;
+                    document.getElementById('jad-hari').value = j.hari;
+                    document.getElementById('jad-jam').value = j.jam;
+                    document.getElementById('jad-lokasi').value = j.lokasi;
+                    document.getElementById('jad-materi').value = j.materi || '';
+                }
+            }
+            openModal('modal-jadwal');
+        }
+
+        document.getElementById('form-jadwal').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const id = document.getElementById('jad-id').value;
+            const payload = {
+                id: id || 'J' + Date.now(),
+                eskul: document.getElementById('jad-eskul').value,
+                hari: document.getElementById('jad-hari').value,
+                jam: document.getElementById('jad-jam').value.trim(),
+                lokasi: document.getElementById('jad-lokasi').value.trim(),
+                materi: document.getElementById('jad-materi').value.trim()
+            };
+            if (id) {
+                const idx = db.jadwal.findIndex(x => x.id === id);
+                if (idx !== -1) db.jadwal[idx] = payload;
+                showToast('Jadwal berhasil diperbarui.');
+            } else {
+                db.jadwal.push(payload);
+                showToast('Jadwal baru berhasil ditambahkan.');
+            }
+            saveDB(); closeModal('modal-jadwal'); renderAll();
+        });
+
+        function renderJadwal() {
+            const fHari = document.getElementById('filter-jadwal-hari').value;
+            const fEskul = document.getElementById('filter-jadwal-eskul').value;
+            const filtered = db.jadwal.filter(j => (!fHari || j.hari === fHari) && (!fEskul || j.eskul === fEskul));
+            const grid = document.getElementById('grid-jadwal');
+            if (!filtered.length) {
+                grid.innerHTML = `<p class="text-xs text-slate-400 col-span-full text-center py-6">Tidak ada jadwal latihan ditemukan.</p>`;
+                return;
+            }
+            grid.innerHTML = filtered.map(j => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 text-xs font-bold">${j.hari}</span>
+                            <div class="flex gap-1">
+                                <button onclick="openJadwalModal('${j.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="deleteJadwal('${j.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-base text-navy-900 mb-1">${j.eskul}</h4>
+                        <p class="text-xs text-slate-600 flex items-center gap-1.5 mb-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-gold-600"></i> ${j.jam}</p>
+                        <p class="text-xs text-slate-600 flex items-center gap-1.5 mb-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-navy-700"></i> ${j.lokasi}</p>
+                        <p class="text-xs text-slate-500 bg-white p-2.5 rounded-xl border border-slate-100">${j.materi || 'Latihan rutin.'}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function deleteJadwal(id) {
+            db.jadwal = db.jadwal.filter(j => j.id !== id);
+            saveDB(); renderAll(); showToast('Jadwal berhasil dihapus.', 'danger');
+        }
+
+        // ==================== 4. ABSENSI ====================
+        function loadAbsensiForm() {
+            const eskul = document.getElementById('absen-eskul').value;
+            const tanggal = document.getElementById('absen-tanggal').value;
+            const container = document.getElementById('absen-list-container');
+            const members = db.anggota.filter(a => a.eskul === eskul && a.status !== 'Nonaktif');
+
+            if (!members.length) {
+                container.innerHTML = `<div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">Belum ada anggota aktif di eskul <b>${eskul}</b>.</div>`;
+                return;
+            }
+
+            const existing = db.absensi.find(ab => ab.eskul === eskul && ab.tanggal === tanggal);
+            container.innerHTML = members.map(m => {
+                const prev = existing?.records.find(r => r.anggotaId === m.id);
+                const status = prev ? prev.status : 'Hadir';
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white" data-member-id="${m.id}" data-member-nama="${m.nama}">
+                        <div>
+                            <p class="font-semibold text-sm text-navy-900">${m.nama}</p>
+                            <p class="text-[11px] text-slate-500">${m.kelas} • ${m.nisn}</p>
+                        </div>
+                        <div class="flex gap-1.5 flex-wrap">
+                            ${['Hadir', 'Izin', 'Sakit', 'Alpha'].map(st => `
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="abs_${m.id}" value="${st}" ${status === st ? 'checked' : ''} class="peer sr-only">
+                                    <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 peer-checked:bg-navy-900 peer-checked:text-gold-400 peer-checked:border-navy-900 transition">${st}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function simpanAbsensi() {
+            const eskul = document.getElementById('absen-eskul').value;
+            const tanggal = document.getElementById('absen-tanggal').value;
+            if (!tanggal) { showToast('Pilih tanggal kegiatan terlebih dahulu.', 'danger'); return; }
+            const rows = document.querySelectorAll('#absen-list-container [data-member-id]');
+            if (!rows.length) { showToast('Tidak ada anggota untuk diabsen.', 'danger'); return; }
+
+            const records = Array.from(rows).map(r => {
+                const id = r.dataset.memberId;
+                const nama = r.dataset.memberNama;
+                const checked = r.querySelector(`input[name="abs_${id}"]:checked`);
+                return { anggotaId: id, nama, status: checked ? checked.value : 'Hadir' };
+            });
+
+            const idx = db.absensi.findIndex(ab => ab.eskul === eskul && ab.tanggal === tanggal);
+            if (idx !== -1) db.absensi[idx].records = records;
+            else db.absensi.unshift({ id: 'AB' + Date.now(), eskul, tanggal, records });
+
+            saveDB(); renderAbsensiRekap(); showToast(`Absensi ${eskul} (${tanggal}) berhasil disimpan!`);
+        }
+
+        function renderAbsensiRekap() {
+            const rekapEl = document.getElementById('rekap-absensi-eskul');
+            rekapEl.innerHTML = ESKUL_LIST.map(e => {
+                const sessions = db.absensi.filter(a => a.eskul === e);
+                let total = 0, hadir = 0;
+                sessions.forEach(s => s.records.forEach(r => { total++; if (r.status === 'Hadir') hadir++; }));
+                const pct = total ? Math.round((hadir / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-medium text-slate-700">${e}</span>
+                            <span class="font-bold text-navy-900">${pct}% (${hadir}/${total})</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const riwayatEl = document.getElementById('riwayat-absensi-list');
+            riwayatEl.innerHTML = db.absensi.slice(0, 8).map(ab => {
+                const h = ab.records.filter(r => r.status === 'Hadir').length;
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-center text-xs">
+                        <div>
+                            <p class="font-bold text-navy-900">${ab.eskul}</p>
+                            <p class="text-[11px] text-slate-500">${ab.tanggal}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 font-semibold">${h}/${ab.records.length} Hadir</span>
+                    </div>
+                `;
+            }).join('') || `<p class="text-xs text-slate-400">Belum ada riwayat absensi.</p>`;
+        }
+
+        // ==================== 5. PEMBINA ====================
+        function openPembinaModal(id = null) {
+            document.getElementById('form-pembina').reset();
+            document.getElementById('pem-id').value = '';
+            document.getElementById('modal-pembina-title').textContent = id ? 'Edit Data Pembina' : 'Tambah Pembina Eskul';
+            if (id) {
+                const p = db.pembina.find(x => x.id === id);
+                if (p) {
+                    document.getElementById('pem-id').value = p.id;
+                    document.getElementById('pem-nama').value = p.nama;
+                    document.getElementById('pem-nip').value = p.nip;
+                    document.getElementById('pem-eskul').value = p.eskul;
+                    document.getElementById('pem-hp').value = p.hp;
+                    document.getElementById('pem-email').value = p.email || '';
+                    document.getElementById('pem-status').value = p.status;
+                }
+            }
+            openModal('modal-pembina');
+        }
+
+        document.getElementById('form-pembina').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const id = document.getElementById('pem-id').value;
+            const payload = {
+                id: id || 'P' + Date.now(),
+                nama: document.getElementById('pem-nama').value.trim(),
+                nip: document.getElementById('pem-nip').value.trim(),
+                eskul: document.getElementById('pem-eskul').value,
+                hp: document.getElementById('pem-hp').value.trim(),
+                email: document.getElementById('pem-email').value.trim(),
+                status: document.getElementById('pem-status').value
+            };
+            if (id) {
+                const idx = db.pembina.findIndex(x => x.id === id);
+                if (idx !== -1) db.pembina[idx] = payload;
+                showToast('Data pembina berhasil diperbarui.');
+            } else {
+                db.pembina.push(payload);
+                showToast('Data pembina berhasil ditambahkan.');
+            }
+            saveDB(); closeModal('modal-pembina'); renderAll();
+        });
+
+        function renderPembina() {
+            const grid = document.getElementById('grid-pembina');
+            grid.innerHTML = db.pembina.map(p => `
+                <div class="p-5 rounded-2xl border border-slate-200 bg-white hover:shadow-md transition">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-full bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm shrink-0">
+                                ${p.nama.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-navy-900 leading-tight">${p.nama}</h4>
+                                <p class="text-[11px] text-slate-500">NIP: ${p.nip}</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${p.status}</span>
+                    </div>
+                    <div class="space-y-1.5 text-xs text-slate-600 mb-4">
+                        <p class="font-semibold text-navy-800 bg-navy-50 px-2.5 py-1 rounded-lg inline-block">Pembina ${p.eskul}</p>
+                        <p class="flex items-center gap-2 pt-1"><i data-lucide="phone" class="w-3.5 h-3.5 text-gold-600"></i> ${p.hp}</p>
+                        <p class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-navy-600"></i> ${p.email || '-'}</p>
+                    </div>
+                    <div class="flex gap-2 pt-3 border-t border-slate-100">
+                        <button onclick="openPembinaModal('${p.id}')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Edit</button>
+                        <button onclick="deletePembina('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function deletePembina(id) {
+            db.pembina = db.pembina.filter(p => p.id !== id);
+            saveDB(); renderAll(); showToast('Data pembina dihapus.', 'danger');
+        }
+
+        // ==================== 6. PRESTASI & DOKUMENTASI ====================
+        document.getElementById('form-prestasi').addEventListener('submit', function (e) {
+            e.preventDefault();
+            db.prestasi.unshift({
+                id: 'PR' + Date.now(),
+                lomba: document.getElementById('pres-lomba').value.trim(),
+                tingkat: document.getElementById('pres-tingkat').value,
+                juara: document.getElementById('pres-juara').value.trim(),
+                tanggal: document.getElementById('pres-tanggal').value,
+                eskul: document.getElementById('pres-eskul').value,
+                siswa: document.getElementById('pres-siswa').value.trim(),
+                ket: document.getElementById('pres-ket').value.trim()
+            });
+            saveDB(); this.reset(); closeModal('modal-prestasi'); renderAll();
+            showToast('Prestasi baru berhasil ditambahkan!');
+        });
+
+        function renderPrestasi() {
+            const grid = document.getElementById('grid-prestasi');
+            grid.innerHTML = db.prestasi.map(p => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-800 text-[10px] font-bold uppercase">${p.tingkat}</span>
+                            <button onclick="deletePrestasi('${p.id}')" class="p-1 text-rose-500 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <p class="text-xs font-extrabold text-gold-600 mb-0.5">${p.juara}</p>
+                        <h4 class="font-bold text-sm text-navy-900 mb-1">${p.lomba}</h4>
+                        <p class="text-xs text-slate-600 mb-2">${p.eskul} • ${p.siswa}</p>
+                        <p class="text-[11px] text-slate-500">${p.ket || ''}</p>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-200 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${p.tanggal}</p>
+                </div>
+            `).join('') || `<p class="text-xs text-slate-400 col-span-full text-center py-6">Belum ada data prestasi.</p>`;
+            lucide.createIcons();
+        }
+
+        function deletePrestasi(id) {
+            db.prestasi = db.prestasi.filter(p => p.id !== id);
+            saveDB(); renderAll(); showToast('Data prestasi dihapus.', 'danger');
+        }
+
+        document.getElementById('form-dokumentasi').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('dok-file');
+            const urlInput = document.getElementById('dok-url').value.trim();
+            const saveDoc = (imgUrl) => {
+                db.dokumentasi.unshift({
+                    id: 'D' + Date.now(),
+                    judul: document.getElementById('dok-judul').value.trim(),
+                    tanggal: document.getElementById('dok-tanggal').value,
+                    eskul: document.getElementById('dok-eskul').value,
+                    url: imgUrl || `https://placehold.co/600x400/0f2342/facc15?text=${encodeURIComponent(document.getElementById('dok-eskul').value)}`,
+                    desc: document.getElementById('dok-desc').value.trim()
+                });
+                saveDB(); document.getElementById('form-dokumentasi').reset(); closeModal('modal-dokumentasi'); renderDokumentasi();
+                showToast('Dokumentasi berhasil ditambahkan!');
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => saveDoc(ev.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                saveDoc(urlInput);
+            }
+        });
+
+        function renderDokumentasi() {
+            const grid = document.getElementById('grid-dokumentasi');
+            grid.innerHTML = db.dokumentasi.map(d => `
+                <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="relative aspect-video bg-slate-100">
+                        <img src="${d.url}" alt="${d.judul}" onerror="this.src='https://placehold.co/600x400/0f2342/ffffff?text=Foto+Kegiatan'" class="w-full h-full object-cover">
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-navy-900/90 text-gold-400 text-[10px] font-bold backdrop-blur">${d.eskul}</span>
+                        <button onclick="deleteDokumentasi('${d.id}')" class="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-rose-600/90 text-white hover:bg-rose-700 shadow"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-sm text-navy-900 mb-1">${d.judul}</h4>
+                            <p class="text-xs text-slate-600 mb-2">${d.desc || ''}</p>
+                        </div>
+                        <p class="text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${d.tanggal}</p>
+                    </div>
+                </div>
+            `).join('') || `<p class="text-xs text-slate-400 col-span-full text-center py-6">Belum ada dokumentasi kegiatan.</p>`;
+            lucide.createIcons();
+        }
+
+        function deleteDokumentasi(id) {
+            db.dokumentasi = db.dokumentasi.filter(d => d.id !== id);
+            saveDB(); renderDokumentasi(); showToast('Dokumentasi dihapus.', 'danger');
+        }
+
+        // ==================== INIT ====================
+        function renderAll() {
+            renderDashboard();
+            renderAnggota();
+            renderJadwal();
+            renderAbsensiRekap();
+            renderPembina();
+            renderPrestasi();
+            renderDokumentasi();
+            lucide.createIcons();
+        }
+
+        window.onload = function () {
+            populateEskulDropdowns();
+            const today = new Date();
+            const isoDate = today.toISOString().split('T')[0];
+            document.getElementById('absen-tanggal').value = isoDate;
+            document.getElementById('current-date').querySelector('span').textContent =
+                today.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            renderAll();
+            loadAbsensiForm();
+        };
+    </script>
+</body>
+</html>
